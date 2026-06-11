@@ -1,0 +1,614 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+/* --- FUNDO COM GRADIENTE ANIMADO --- */
+body {
+  /* Substituímos a cor sólida por este gradiente */
+  background: linear-gradient(-45deg, #09090b, #1b0a1d, #10081c, #09090b);
+  background-size: 400% 400%;
+  animation: gradientMotion 15s ease infinite;
+  
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Animação que faz o gradiente se mover suavemente */
+@keyframes gradientMotion {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* --- EFEITO DE BRILHINHOS EM MOVIMENTO (Sparkles) --- */
+.sparkles-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1; /* Mantém os brilhos atrás de tudo */
+  pointer-events: none; /* Garante que não atrapalhe os cliques nos botões */
+  
+  /* Criando pontinhos de luz usando radial-gradient puro */
+  background-image: 
+    radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 40px 70px, #fdf4ff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(3px 3px at 130px 80px, #fbcfe8, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 200px 180px, #fdf4ff, rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 250px 250px;
+  
+  /* AQUI ESTÁ A MUDANÇA: Duas animações juntas!
+     1. twinkle: faz piscar (com alternate para suavidade)
+     2. moveSparkles: faz deslizar (linear e infinita para o loop) */
+  animation: 
+    twinkle 4s ease-in-out infinite alternate,
+    moveSparkles 60s linear infinite; /* 60s para um movimento bem lento */
+}
+
+/* 1. Animação para piscar */
+@keyframes twinkle {
+  0% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.2; }
+}
+
+/* 2. NOVA: Animação para mover os brilhinhos na diagonal */
+@keyframes moveSparkles {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    /* Move na diagonal e faz loop perfeito devido ao background-size: 250px */
+    background-position: 250px 250px; 
+  }
+}
+
+.screen {
+  display: none; /* Esconde todas as telas por padrão */
+  width: 100%;
+  padding: 20px;
+}
+
+.screen.active {
+  display: flex; /* Mostra apenas a tela ativa */
+  justify-content: center;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.card {
+  background-color: #18181b;
+  border: 1px solid #27272a;
+  width: 100%;
+  max-width: 350px;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  text-align: center;
+}
+
+/* --- Estilos do Player --- */
+.album-cover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  background-color: #27272a;
+}
+
+.album-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.song-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.song-info h2 { font-size: 1.2rem; }
+.song-info p { color: #a1a1aa; font-size: 0.9rem; }
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: #3f3f46;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #fff;
+  border-radius: 4px;
+  transition: width 0.1s linear;
+}
+
+.controls { margin-bottom: 24px; }
+
+.play-button {
+  background: #fff;
+  border: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #27272a;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* --- Estilos do Quiz --- */
+.subtitle { color: #a1a1aa; font-size: 0.9rem; margin-bottom: 16px; }
+.question-title { font-size: 1.5rem; margin-bottom: 24px; }
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  background-color: #27272a;
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.error-text {
+  color: #f87171;
+  margin-top: 16px;
+  min-height: 20px;
+}
+
+/* --- Estilos do Pedido --- */
+.proposal-container { text-align: center; position: relative; width: 100%; max-width: 400px; }
+.proposal-title { font-size: 2rem; margin-bottom: 40px; line-height: 1.3; }
+.highlight { color: #ec4899; }
+
+.buttons-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  height: 100px;
+  position: relative;
+}
+
+.btn-yes, .btn-no {
+  padding: 12px 32px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.btn-yes {
+  background-color: #22c55e;
+  color: white;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+  z-index: 10;
+}
+
+.btn-no {
+  background-color: #ef4444;
+  color: white;
+  position: absolute;
+  right: 20px; /* Posição inicial */
+}
+
+.hidden { display: none !important; }
+
+.success-msg { animation: fadeIn 1s ease-in-out; }
+.big-heart { font-size: 5rem; display: block; margin-bottom: 20px; animation: pulse 1s infinite; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+/* --- Estilos do Carrossel --- */
+.album-cover {
+  position: relative; /* Garante que as fotos fiquem contidas aqui */
+}
+
+.carousel-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease-in-out; /* Efeito de transição suave */
+  pointer-events: none; /* Evita que ela clique nos vídeos sem querer */
+}
+
+.carousel-item.active {
+  opacity: 1;
+}
+
+/* --- ESTILOS EXATOS DO PLAYER DE MÚSICA --- */
+.spotify-card {
+  background-color: #0f0f0f; /* Fundo bem escuro igual à imagem */
+  width: 100%;
+  max-width: 380px;
+  border-radius: 12px;
+  padding: 30px 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+}
+
+.album-cover {
+  width: 100%;
+  aspect-ratio: 1; /* Mantém um quadrado perfeito */
+  background-color: #fff;
+  border-radius: 4px; /* Bordas bem sutis como na imagem */
+  margin-bottom: 25px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.carousel-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  pointer-events: none;
+}
+
+.carousel-item.active { opacity: 1; }
+
+/* Ícones do meio */
+.icon-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  color: #b3b3b3;
+}
+
+.heart-green {
+  color: #1db954; /* Verde clássico Spotify */
+  width: 32px;
+  height: 32px;
+}
+
+/* Barra de Progresso */
+.progress-area { margin-bottom: 20px; }
+
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #b3b3b3;
+  margin-bottom: 8px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 4px;
+  background-color: #4d4d4d;
+  border-radius: 2px;
+  position: relative;
+  cursor: pointer;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #b3b3b3; /* Cor base da barra preenchida */
+  border-radius: 2px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.progress-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #1db954; /* Bolinha verde */
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  left: 0%; /* O JS vai mover isso */
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+/* A barra fica verde quando a música toca */
+.playing .progress-bar-fill { background-color: #b91d1d; }
+
+/* Controles Base */
+.controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.icon-small { width: 20px; height: 20px; color: #b3b3b3; }
+.icon-medium { width: 36px; height: 36px; color: #fff; cursor: pointer; }
+
+.play-button {
+  background: transparent;
+  border: none;
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-button svg { width: 50px; height: 50px; }
+
+.next-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* --- Detalhes da Música acima da Barra --- */
+.song-details {
+  text-align: left;
+  padding: 0 4px;
+  margin-bottom: 12px;
+}
+
+.song-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.song-artist {
+  font-size: 0.9rem;
+  color: #b3b3b3;
+  font-weight: 400;
+}
+
+/* --- ESTILOS DO QUIZ E ANIMAÇÕES --- */
+.subtitle {
+  color: #1db954; /* Verde do Spotify para destacar */
+  font-size: 0.9rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.question-title {
+  font-size: 1.4rem;
+  margin-bottom: 30px;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  background-color: #27272a;
+  color: white;
+  border: 2px solid transparent;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.option-btn:hover {
+  background-color: #3f3f46;
+}
+
+/* Feedback de Acerto */
+.option-btn.correct {
+  background-color: #1db954;
+  color: #000;
+  border-color: #1db954;
+  transform: scale(1.05);
+  font-weight: bold;
+}
+
+/* Feedback de Erro */
+.option-btn.wrong {
+  background-color: #e22134;
+  border-color: #e22134;
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-10px); }
+}
+
+.error-text {
+  color: #f87171;
+  margin-top: 20px;
+  min-height: 24px;
+  font-weight: 500;
+}
+
+/* --- ANIMAÇÕES DE SLIDE (CARD PASSANDO) --- */
+.slide-out {
+  animation: slideOut 0.5s forwards ease-in-out;
+}
+
+.slide-in {
+  animation: slideIn 0.5s forwards ease-in-out;
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-100%); opacity: 0; }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* --- ESTILOS DO JOGO EM TELA CHEIA --- */
+.game-fullscreen-area {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50; /* Fica acima do fundo de estrelas */
+  overflow: hidden;
+  background-color: rgba(0, 0, 0, 0.4); /* Escurece um pouco o fundo */
+}
+
+.game-header-overlay {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 380px;
+  background: rgba(24, 24, 27, 0.9);
+  border: 1px solid #3f3f46;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  z-index: 51;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  backdrop-filter: blur(10px);
+}
+
+.score-container { margin-top: 15px; }
+.score-bar-bg { width: 100%; height: 8px; background: #333; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+#score-fill { width: 0%; height: 100%; background: #1db954; border-radius: 4px; transition: 0.3s ease-out; }
+#score-text { font-weight: bold; color: #fff; }
+
+/* --- ESTILOS DO JOGO: O SEU PNG FLUTUANDO --- */
+.floating-face {
+  position: absolute;
+  width: 100px; /* Tamanho maior do seu rosto (ajuste se precisar) */
+  height: auto; /* Mantém a proporção original do PNG */
+  
+  /* Removemos bordas, fundos e sombras para ficar SÓ o PNG limpo */
+  border: none; 
+  background: transparent;
+  box-shadow: none; 
+  
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  
+  /* AQUI ESTÁ A DINÂMICA PRESERVADA: Chama a animação de subir */
+  animation: floatUpFace 4s linear forwards; 
+}
+
+/* Animação: Faz o PNG nascer no fundo da tela e subir até sumir no topo */
+@keyframes floatUpFace {
+  from { 
+    transform: translateY(110vh) rotate(-15deg); 
+  }
+  to { 
+    transform: translateY(-20vh) rotate(15deg); 
+  }
+}
+
+/* --- FOTO FINAL NO PEDIDO --- */
+.final-photo {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  border: 4px solid #ec4899;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+}
+
+.final-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* --- ESTILO DA FOTO NO PEDIDO FINAL --- */
+.proposal-photo {
+  width: 100%;
+  max-width: 280px; /* Tamanho da foto no celular */
+  margin: 0 auto 30px;
+  background-color: #fff; /* Moldura branca estilo Polaroid */
+  padding: 12px 12px 40px 12px; /* Espaço maior embaixo igual polaroid */
+  box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+  border-radius: 4px;
+  transform: rotate(-3deg); /* Leve inclinação para parecer jogada na mesa */
+  animation: photoAppear 1.5s ease-out;
+}
+
+.proposal-photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #ddd;
+}
+
+/* Animação da foto surgindo e encaixando */
+@keyframes photoAppear {
+  0% { 
+    opacity: 0; 
+    transform: scale(0.5) rotate(10deg); 
+  }
+  100% { 
+    opacity: 1; 
+    transform: scale(1) rotate(-3deg); 
+  }
+}
+
+/* Ajuste no título do pedido para não ficar muito colado */
+.proposal-title {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
